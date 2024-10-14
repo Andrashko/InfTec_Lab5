@@ -1,5 +1,6 @@
 <?php
 
+
 namespace Controllers;
 
 use Core\Controller;
@@ -41,7 +42,7 @@ class ProductController extends Controller
 
         $product = $this->getModel('Product')
             ->initCollection()
-            ->filter(['id' => $this->getId()])
+            ->filter(['id', $this->getId()])
             ->getCollection()
             ->selectFirst();
         $this->set('product', $product);
@@ -62,6 +63,7 @@ class ProductController extends Controller
             $values = $model->getPostValues();
             $this->set('saved', 1);
             $model->saveItem($id, $values);
+            $model->saveItem($id, $values);
         }
         $this->set('product', $model->getItem($this->getId()));
 
@@ -75,7 +77,6 @@ class ProductController extends Controller
     {
         $model = $this->getModel('Product');
         $this->set("title", "Додавання товару");
-
         if ($values = $model->getPostValues()) {
             $newProduct = $model->addItem($values);
             if ($newProduct){

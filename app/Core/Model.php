@@ -1,5 +1,6 @@
 <?php
 
+
 namespace Core;
 
 use Core\Util;
@@ -41,6 +42,8 @@ class Model implements DbModelInterface
     {
         $columns = implode(',', $this->getColumns());
         $this->sql = "select $columns from " . $this->table_name;
+        $columns = implode(',', $this->getColumns());
+        $this->sql = "select $columns from " . $this->table_name;
         return $this;
     }
 
@@ -52,6 +55,8 @@ class Model implements DbModelInterface
         $db = new DB();
         $sql = "show columns from  $this->table_name;";
         $results = $db->query($sql);
+        foreach ($results as $result) {
+            array_push($this->columns, $result['Field']);
         foreach ($results as $result) {
             array_push($this->columns, $result['Field']);
         }
@@ -66,10 +71,13 @@ class Model implements DbModelInterface
     public function sort($params)
     {
         if (count($params) > 0) {
-            $this->sql .= sprintf(
-                " order by %s",
-                Util::keyValueToList($params, "%s %s")
-            );
+            $last_field = array_key_last($params);
+            $last_order_direction = array_pop($params);
+            $this->sql .= " order by ";
+            foreach ($params as $field => $order_direction) {
+                $this->sql .= " $field $order_direction, ";
+            }
+            $this->sql .= " $last_field $last_order_direction";
         }
         return $this;
     }
@@ -79,13 +87,10 @@ class Model implements DbModelInterface
      */
     public function filter($params)
     {
-        if (count($params) > 0) {
-            $this->sql .= sprintf(
-                " where %s",
-                Util::keyValueToList(Util::quoteStringValues($params), "%s=%s", " and ")
-            );
-        }
-        return $this;
+        /*
+              TODO
+              return $this;
+        */
     }
 
     /**
@@ -137,6 +142,7 @@ class Model implements DbModelInterface
         foreach ($columns as $column) {
             $column_value = filter_input(INPUT_POST, $column);
             if ($column_value && $column !== $this->id_column) {
+            if ($column_value && $column !== $this->id_column) {
                 $values[$column] = $column_value;
             }
         }
@@ -160,28 +166,5 @@ class Model implements DbModelInterface
     public function getId(): int
     {
         return 1;
-    }
-
-
-    public function addItem($values)
-    {
-        $db = new DB();
-        $id = $db->createEntity($this, $values);
-        if ($id) {
-            return $this->getItem($id);
-        }
-        return null;
-    }
-
-    public function deleteItem($id)
-    {
-        $db = new DB();
-        $db->deleteEntity($this, $id);
-    }
-
-    public function saveItem($id, $values)
-    {
-        $db = new DB();
-        return  $db->updateEntity($this, $id, $values);
     }
 }
