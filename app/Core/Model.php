@@ -70,13 +70,6 @@ class Model implements DbModelInterface
                 " order by %s",
                 Util::keyValueToList($params, "%s %s")
             );
-            $last_field = array_key_last($params);
-            $last_order_direction = array_pop($params);
-            $this->sql .= " order by ";
-            foreach ($params as $field => $order_direction) {
-                $this->sql .= " $field $order_direction, ";
-            }
-            $this->sql .= " $last_field $last_order_direction";
         }
         return $this;
     }
@@ -89,14 +82,10 @@ class Model implements DbModelInterface
         if (count($params) > 0) {
             $this->sql .= sprintf(
                 " where %s",
-                Util::keyValueToList(Util::quoteStringValues($params), "%s=%s", " and ")
+                Util::keyValueToList($params, "%s=%s")
             );
         }
         return $this;
-        /*
-              TODO
-              return $this;
-        */
     }
 
     /**
@@ -177,11 +166,7 @@ class Model implements DbModelInterface
     public function addItem($values)
     {
         $db = new DB();
-        $id = $db->createEntity($this, $values);
-        if ($id) {
-            return $this->getItem($id);
-        }
-        return null;
+        $db->createEntity($this, $values);
     }
 
     public function deleteItem($id)
@@ -193,6 +178,6 @@ class Model implements DbModelInterface
     public function saveItem($id, $values)
     {
         $db = new DB();
-        return  $db->updateEntity($this, $id, $values);
+        $db->updateEntity($this, $id, $values);
     }
 }
