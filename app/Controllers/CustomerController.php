@@ -16,7 +16,7 @@ class CustomerController extends Controller
     }
 
     /**
-     *
+     * List customers
      */
     public function listAction()
     {
@@ -30,8 +30,6 @@ class CustomerController extends Controller
 
         $this->renderLayout();
     }
-
-
 
     public function LoginAction()
     {
@@ -51,7 +49,6 @@ class CustomerController extends Controller
                 ->selectFirst();
             if (!empty($customer)) {
                 $_SESSION['id'] = $customer['customer_id'];
-                
                 $this->redirect('/index/index');
             } else {
                 $this->set ("invalid_password",  1);
@@ -62,15 +59,11 @@ class CustomerController extends Controller
 
     public function LogoutAction()
     {
-
         $_SESSION = [];
-
         // expire cookie
-
         if (!empty($_COOKIE[session_name()])) {
             setcookie(session_name(), "", time() - 3600, "/");
         }
-
         session_destroy();
         $this->redirect('/index/index');
     }
