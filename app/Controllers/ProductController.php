@@ -39,12 +39,14 @@ class ProductController extends Controller
     public function viewAction()
     {
         $this->set('title', "Картка товару");
+        $this->set('title', "Картка товару");
 
         $product = $this->getModel('Product')
             ->initCollection()
-            ->filter(['id', $this->getId()])
+            ->filter(['id' => $this->getId()])
             ->getCollection()
             ->selectFirst();
+        $this->set('product', $product);
         $this->set('product', $product);
 
         $this->renderLayout();
@@ -77,11 +79,10 @@ class ProductController extends Controller
     {
         $model = $this->getModel('Product');
         $this->set("title", "Додавання товару");
+
         if ($values = $model->getPostValues()) {
-            $newProduct = $model->addItem($values);
-            if ($newProduct){
-               $this->redirect(sprintf("/product/edit?id=%d", $newProduct["id"]));
-            }
+            $model->addItem($values);
+            $this->redirect("/product/list");
         }
         $this->renderLayout();
     }

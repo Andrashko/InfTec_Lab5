@@ -43,22 +43,18 @@ class DB
      * @param array $parameters
      * @return array|bool
      */
+<?php
     public function query($sql, $parameters = [])
     {
         $dbh = $this->getConnection();
         $stmt = $dbh->prepare($sql);
         $result = $stmt->execute($parameters);
-
         if ($result !== false) {
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
         return false;
     }
 
-    /**
-     * @param $sql
-     * @param array $parameters
-     */
     public function exec($sql, $parameters = [])
     {
         $dbh = $this->getConnection();
@@ -66,10 +62,8 @@ class DB
         return $stmt->execute($parameters);
     }
 
-
     public function deleteEntity(DbModelInterface $model, int $id)
     {
-
         $dbh = $this->getConnection();
         $sql = sprintf(
             "DELETE FROM %s WHERE %s = ?",
@@ -77,25 +71,7 @@ class DB
             $model->getPrimaryKeyName()
         );
         $statement = $dbh->prepare($sql);
-
         return $statement->execute(array($id));
-    }
-
-    public function updateEntity(DbModelInterface $model, int $id, $values = [])
-    {
-        $dbh = $this->getConnection();
-        $sql = sprintf(
-            "UPDATE %s SET %s WHERE %s = ?;",
-            $model->getTableName(),
-            Util::arrayToList(array_keys($values), "%s = ?"),
-            $model->getPrimaryKeyName()
-        );
-
-        $statement = $dbh->prepare($sql);
-
-        $parameters = array_merge(array_values($values), array($id));
-
-        return $statement->execute($parameters);
     }
 
     public function createEntity(DbModelInterface $model, $values = [])
@@ -108,7 +84,6 @@ class DB
             Util::arrayToList($values, "?")
         );
         $statement = $dbh->prepare($sql);
-
         if ($statement->execute(array_values($values))) {
             $sql = sprintf(
                 "SELECT %s FROM %s ORDER BY %s DESC LIMIT 1; ",
@@ -123,4 +98,3 @@ class DB
         }
         return false;
     }
-}
