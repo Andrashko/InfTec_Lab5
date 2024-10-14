@@ -70,6 +70,13 @@ class Model implements DbModelInterface
                 " order by %s",
                 Util::keyValueToList($params, "%s %s")
             );
+            $last_field = array_key_last($params);
+            $last_order_direction = array_pop($params);
+            $this->sql .= " order by ";
+            foreach ($params as $field => $order_direction) {
+                $this->sql .= " $field $order_direction, ";
+            }
+            $this->sql .= " $last_field $last_order_direction";
         }
         return $this;
     }
@@ -86,6 +93,10 @@ class Model implements DbModelInterface
             );
         }
         return $this;
+        /*
+              TODO
+              return $this;
+        */
     }
 
     /**

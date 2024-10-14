@@ -42,6 +42,7 @@ class ProductController extends Controller
         $product = $this->getModel('Product')
             ->initCollection()
             ->filter(['id' => $this->getId()])
+            ->filter(['id', $this->getId()])
             ->getCollection()
             ->selectFirst();
         $this->set('product', $product);
