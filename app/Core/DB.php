@@ -51,15 +51,18 @@ class DB
         $result = $stmt->execute($parameters);
         if ($result !== false) {
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } else {
+            return false;
         }
-        return false;
     }
 
     public function exec($sql, $parameters = [])
     {
+
         $dbh = $this->getConnection();
         $stmt = $dbh->prepare($sql);
-        return $stmt->execute($parameters);
+        $result = $stmt->execute($parameters);
+        return $result;
     }
 
     public function deleteEntity(DbModelInterface $model, int $id)
@@ -71,7 +74,7 @@ class DB
             $model->getPrimaryKeyName()
         );
         $statement = $dbh->prepare($sql);
-        return $statement->execute(array($id));
+    return $statement->execute(array($id));
     }
 
     public function createEntity(DbModelInterface $model, $values = [])

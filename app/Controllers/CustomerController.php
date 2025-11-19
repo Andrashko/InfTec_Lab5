@@ -16,8 +16,8 @@ class CustomerController extends Controller
     }
 
     /**
-     * List customers
-     */
+    * List customers
+    */
     public function listAction()
     {
         $this->set('title', "Клієнти");
