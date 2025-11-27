@@ -85,6 +85,7 @@ class DB
 
     public function updateEntity(DbModelInterface $model, int $id, $values = [])
     {
+
         $dbh = $this->getConnection();
         $sql = sprintf(
             "UPDATE %s SET %s WHERE %s = ?;",
